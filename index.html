@@ -43,7 +43,7 @@ const TEACHER_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdogNtbTmkCTw
 <section class="screen" id="s1"><h2>步驟 1：問 AI，貼上答案</h2>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label><b>學校</b><input id="school" placeholder="例如：○○國小"></label><label><b>姓名</b><input id="studentName" placeholder="例如：王小明"></label></div>
 <p><b>複製這個問題去問 AI：</b></p>
-<div class="qbox" id="aiq">我想做一盞翻過來就會亮、再翻回來就會熄的燈。有哪些開關可以用？請給我10個可能的開關元件。</div>
+<div class="qbox" id="aiq">我想做一盞翻過來就會亮、再翻回來就會熄的燈。有哪些開關可以用？請給我10個可能的開關元件名稱</div>
 <p><button class="btn2" onclick="copyText(document.getElementById('aiq').innerText,this)">📋 複製問題</button></p>
 <p><b>可以使用的 AI 工具</b>（先複製問題，再點一個工具貼上問）：</p>
 <p style="display:flex;flex-wrap:wrap;gap:10px">
@@ -53,14 +53,7 @@ const TEACHER_FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdogNtbTmkCTw
 <a href="https://copilot.microsoft.com/" target="_blank" rel="noopener"><button class="btn2" type="button">Copilot</button></a>
 </p>
 <label><b>把 AI 給的答案貼在這裡：</b><textarea id="aiAnswer" placeholder="在這裡貼上 AI 的答案……"></textarea></label>
-<p><b>你使用的 AI 工具是？</b></p>
-<p style="display:flex;flex-wrap:wrap;gap:14px;font-size:20px">
-<label><input type="radio" name="aiTool" value="ChatGPT"> ChatGPT</label>
-<label><input type="radio" name="aiTool" value="Gemini"> Gemini</label>
-<label><input type="radio" name="aiTool" value="Claude AI"> Claude AI</label>
-<label><input type="radio" name="aiTool" value="其他"> 其他</label>
-</p>
-<label><b>選「其他」的同學，請填寫工具名稱：</b><input id="aiToolOther" placeholder="例如：Copilot"></label>
+<label><b>你使用的 AI 工具是？</b>（可以填任何工具，例如 ChatGPT、Gemini、Claude AI、Muse……）<input id="aiToolName" placeholder="請填寫你使用的 AI 工具名稱"></label>
 <div class="hint" id="h1"></div>
 <div class="nav"><button class="btn2" onclick="go(0)">⬅ 回題目圖</button><button onclick="go(2)">下一步 ➜</button></div></section>
 
@@ -157,8 +150,7 @@ function renderProgress(){$("progress").innerHTML=labels.map((t,i)=>
 `<div class="${i===cur?'on':i<cur?'done':''}">${i<cur?'✓ ':''}${t}</div>`).join("")}
 function go(n){
  if(n>cur&&cur===1&&!$("aiAnswer").value.trim()){$("h1").textContent="先把 AI 給的答案貼上來喔！";return}
- if(n>cur&&cur===1&&!document.querySelector('input[name="aiTool"]:checked')){$("h1").textContent="請選你使用的 AI 工具喔！";return}
- if(n>cur&&cur===1&&document.querySelector('input[name="aiTool"]:checked').value==="其他"&&!$("aiToolOther").value.trim()){$("h1").textContent="選其他的話，請填寫工具名稱喔！";return}
+ if(n>cur&&cur===1&&!$("aiToolName").value.trim()){$("h1").textContent="請填寫你使用的 AI 工具喔！";return}
  if(n>cur&&cur===2&&matched.size<10){$("h2").textContent="配對全部完成才能下一步喔！";return}
  if(n>cur&&cur===3&&picks.size<1){$("h3").textContent="至少選 1 個喔！";return}
  if(n>cur&&cur===4&&!(done.hg&&done.vib&&done.ball))return;
@@ -233,7 +225,7 @@ $("ballRange").addEventListener("input",e=>{const v=+e.target.value;
  if(!on&&ballOn)ballOffAfter=true;
  if(ballOn&&ballOffAfter&&!done.ball){done.ball=true;$("reveal").classList.add("show");
   $("next4").disabled=false;$("hC").textContent="✅ 亮和熄都看過了！可以下一步交答案。"}});
-function aiToolText(){const t=document.querySelector('input[name="aiTool"]:checked');if(!t)return "（未選）";return t.value==="其他"?("其他："+($("aiToolOther").value.trim()||"（未填）")):t.value}
+function aiToolText(){return $("aiToolName").value.trim()||"（未填）"}
 function summaryText(){return [
 "開關小達人：翻轉燈大挑戰",
 "學校："+($("school").value.trim()||"（未填）"),
