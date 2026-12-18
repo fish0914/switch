@@ -45,12 +45,12 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyr2VJ3APtm-emb
 <p><b>複製這個問題去問 AI：</b></p>
 <div class="qbox" id="aiq">請列出有可能是在生活中常見的 10 種可讓燈亮燈滅的電子開關元件，包含：按鈕開關、撥動開關、翹板開關、微動開關、滾珠開關、磁簧開關、光感應開關、觸摸開關、聲控開關及震動開關。請將這 10 種開關分別編號 1～10，提供中英文元件名稱、外觀特徵及簡單運作原理，並以適合國中生閱讀的方式說明。</div>
 <p><button class="btn2" onclick="copyText(document.getElementById('aiq').innerText,this)">📋 複製問題</button></p>
-<p><b>可以使用的 AI 工具</b>（先複製問題，再點一個工具貼上問）：</p>
+<p><b>你使用的 AI 工具</b>（先複製問題，再點一個工具貼上問；點選後會自動填入下方欄位）：</p>
 <p style="display:flex;flex-wrap:wrap;gap:10px">
-<a href="https://chatgpt.com/" target="_blank" rel="noopener"><button class="btn2" type="button">ChatGPT</button></a>
-<a href="https://gemini.google.com/app" target="_blank" rel="noopener"><button class="btn2" type="button">Gemini</button></a>
-<a href="https://claude.ai/" target="_blank" rel="noopener"><button class="btn2" type="button">Claude AI</button></a>
-<a href="https://copilot.microsoft.com/" target="_blank" rel="noopener"><button class="btn2" type="button">Copilot</button></a>
+<a href="https://chatgpt.com/" target="_blank" rel="noopener"><button class="btn2" type="button" onclick="document.getElementById('aiToolName').value='ChatGPT'">ChatGPT</button></a>
+<a href="https://gemini.google.com/app" target="_blank" rel="noopener"><button class="btn2" type="button" onclick="document.getElementById('aiToolName').value='Gemini'">Gemini</button></a>
+<a href="https://claude.ai/" target="_blank" rel="noopener"><button class="btn2" type="button" onclick="document.getElementById('aiToolName').value='Claude AI'">Claude AI</button></a>
+<a href="https://copilot.microsoft.com/" target="_blank" rel="noopener"><button class="btn2" type="button" onclick="document.getElementById('aiToolName').value='Copilot'">Copilot</button></a>
 <label style="display:flex;align-items:center;gap:8px;font-size:20px"><b>其他：</b><input id="aiToolOtherBtn" placeholder="填寫其他 AI 工具，例如 Muse" style="font-size:18px;padding:10px" oninput="document.getElementById('aiToolName').value=this.value"></label>
 </p>
 <label><b>把 AI 給的答案貼在這裡：</b><textarea id="aiAnswer" placeholder="在這裡貼上 AI 的答案……"></textarea></label>
