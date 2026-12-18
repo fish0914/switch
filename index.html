@@ -43,7 +43,7 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyr2VJ3APtm-emb
 <section class="screen" id="s1"><h2>步驟 1：問 AI，貼上答案</h2>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px"><label><b>學校</b><input id="school" placeholder="例如：○○國小"></label><label><b>姓名</b><input id="studentName" placeholder="例如：王小明"></label></div>
 <p><b>複製這個問題去問 AI：</b></p>
-<div class="qbox" id="aiq">我想做一盞翻過來就會亮、再翻回來就會熄的燈。有哪些開關可以用？請給我10個可能的開關元件名稱</div>
+<div class="qbox" id="aiq">請列出有可能是在生活中常見的 10 種可讓燈亮燈滅的電子開關元件，包含：按鈕開關、撥動開關、翹板開關、微動開關、滾珠開關、磁簧開關、光感應開關、觸摸開關、聲控開關及震動開關。請將這 10 種開關分別編號 1～10，提供中英文元件名稱、外觀特徵及簡單運作原理，並以適合國中生閱讀的方式說明。</div>
 <p><button class="btn2" onclick="copyText(document.getElementById('aiq').innerText,this)">📋 複製問題</button></p>
 <p><b>可以使用的 AI 工具</b>（先複製問題，再點一個工具貼上問）：</p>
 <p style="display:flex;flex-wrap:wrap;gap:10px">
@@ -58,9 +58,9 @@ const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyr2VJ3APtm-emb
 <div class="hint" id="h1"></div>
 <div class="nav"><button class="btn2" onclick="go(0)">⬅ 回題目圖</button><button onclick="go(2)">下一步 ➜</button></div></section>
 
-<section class="screen" id="s2"><h2>步驟 2：10 項元件與生活應用配對</h2>
+<section class="screen" id="s2"><h2>步驟 2：6 項元件與生活應用配對</h2>
 <p>先點左邊的<b>元件</b>，再點右邊的<b>生活應用</b>。配對正確會變綠色、集到星星！</p>
-<div class="score" id="matchScore">⭐ 0 / 10　分數 0</div>
+<div class="score" id="matchScore">⭐ 0 / 6　分數 0</div>
 <div class="grid"><div class="col"><h3>開關元件</h3><div id="comps"></div></div>
 <div class="col"><h3>生活應用</h3><div id="apps"></div></div></div>
 <div class="hint" id="h2"></div>
@@ -126,18 +126,15 @@ input[type=range]{accent-color:#ff8fab;height:44px}
 <div class="hint" id="h5"></div>
 <h3>我的答案摘要</h3><textarea id="summary" readonly></textarea>
 <p style="display:flex;gap:12px;flex-wrap:wrap">
-<button class="btn3" onclick="copyText(summaryText(),this)">📋 複製全部答案</button>
-<button class="btn2" onclick="downloadTxt()">⬇ 下載答案.txt</button>
 <span id="recordStatus"></span></p>
 <p id="formNote"></p>
 <div class="nav"><button class="btn2" onclick="go(3)">⬅ 上一步</button><span>🎉 完成！</span></div></section>
 </div>
 <script>
 const ITEMS=[
-["按鈕開關","門鈴"],["撥動開關","手電筒"],["翹板開關","牆壁電燈開關"],["微動開關","微波爐門"],
-["滾珠開關","電暖器傾倒自動斷電"],["磁簧開關","門窗感應"],["光感應開關（光敏電阻）","路燈天黑自動亮"],
-["觸摸開關","觸摸檯燈"],["聲控開關","拍手燈"],["震動開關","防盜警報"]];
-const APP_ORDER=[6,0,9,3,7,1,4,8,2,5];
+["按鈕開關","門鈴"],["微動開關","微波爐門"],["滾珠開關","電暖器傾倒自動斷電"],
+["磁簧開關","門窗感應"],["光感應開關（光敏電阻）","路燈天黑自動亮"],["震動開關","防盜警報"]];
+const APP_ORDER=[3,0,5,1,4,2];
 let cur=0,selComp=null,matched=new Set(),finalAns="";
 let done={hg:false,vib:false,ball:false};
 const $=id=>document.getElementById(id);
@@ -156,7 +153,7 @@ function renderProgress(){$("progress").innerHTML=labels.map((t,i)=>
 function go(n){
  if(n>cur&&cur===1&&!$("aiAnswer").value.trim()){$("h1").textContent="先把 AI 給的答案貼上來喔！";return}
  if(n>cur&&cur===1&&!$("aiToolName").value.trim()){$("h1").textContent="請填寫你使用的 AI 工具喔！";return}
- if(n>cur&&cur===2&&matched.size<10){$("h2").textContent="配對全部完成才能下一步喔！";return}
+ if(n>cur&&cur===2&&matched.size<6){$("h2").textContent="配對全部完成才能下一步喔！";return}
  if(n>cur&&cur===3&&!(done.hg&&done.vib&&done.ball))return;
  if(n>cur&&cur===1){sendRecord("步驟1","使用的 AI 工具",aiToolText(),"");sendRecord("步驟1","AI 給的答案",$("aiAnswer").value.trim(),"")}
  cur=n;document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
@@ -175,8 +172,8 @@ APP_ORDER.forEach(i=>{const b=document.createElement("button");b.className="card
  if(matched.has(i))return;
  if(selComp===i){matched.add(i);$("comp"+i).classList.add("ok");b.classList.add("ok");
   $("h2").textContent="🎉 配對正確！"+ITEMS[i][0]+" → "+ITEMS[i][1];selComp=null;
-  $("matchScore").textContent="⭐ "+matched.size+" / 10　分數 "+(matched.size*10);sendRecord("步驟2","生活配對："+ITEMS[i][0],ITEMS[i][1],"正確");
-  if(matched.size===10){$("next2").disabled=false;$("h2").textContent="🏆 全部配對完成！可以下一步了。"}}
+  $("matchScore").textContent="⭐ "+matched.size+" / 6　分數 "+(matched.size*10);sendRecord("步驟2","生活配對："+ITEMS[i][0],ITEMS[i][1],"正確");
+  if(matched.size===6){$("next2").disabled=false;$("h2").textContent="🏆 全部配對完成！可以下一步了。"}}
  else{b.classList.add("wrong");setTimeout(()=>b.classList.remove("wrong"),400);
   $("h2").textContent="再想一想，換一個應用試試看，你可以的！";sendRecord("步驟2","生活配對："+ITEMS[selComp][0],ITEMS[i][1],"錯誤")} };$("apps").appendChild(b)});
 // 最後一題二選一
@@ -230,7 +227,7 @@ function summaryText(){return [
 "姓名："+($("studentName").value.trim()||"（未填）"),
 "使用的 AI 工具："+aiToolText(),
 "AI 給的答案："+($("aiAnswer").value.trim()||"（未填）"),
-"生活配對分數："+(matched.size*10)+" 分（配對正確 "+matched.size+" / 10）",
+"生活配對分數："+(matched.size*10)+" 分（配對正確 "+matched.size+" / 6）",
 "三個小遊戲：水銀開關"+(done.hg?"完成":"未完成")+"、震動開關"+(done.vib?"完成":"未完成")+"、滾珠開關"+(done.ball?"完成":"未完成"),
 "最後一題（二選一）："+(finalAns||"（未選）")].join("\n")}
 function updateSummary(){$("summary").value=summaryText();
